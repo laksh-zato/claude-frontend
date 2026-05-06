@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { ModelPicker } from "./ModelPicker";
 import { FileAttachButton } from "./FileAttachButton";
 import { ActiveTask, ActiveTaskState } from "./ActiveTask";
@@ -80,9 +82,9 @@ export function ChatPanel() {
   }
 
   return (
-    <div className="mx-auto flex h-screen max-w-3xl flex-col p-4">
-      <header className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Finance Skills Chatbot</h1>
+    <div className="mx-auto flex h-[100dvh] max-w-3xl flex-col px-3 py-2 sm:px-4 sm:py-4">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+        <h1 className="text-base font-semibold sm:text-lg">Finance Skills Chatbot</h1>
         <div className="flex items-center gap-2">
           <ModelPicker onChange={setModel} />
           <button
@@ -94,24 +96,36 @@ export function ChatPanel() {
         </div>
       </header>
 
-      <div className="flex-1 space-y-4 overflow-y-auto">
+      <div className="flex-1 space-y-3 overflow-y-auto pb-2 sm:space-y-4">
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "text-right" : ""}>
             {m.active && <ActiveTask state={m.active} />}
             <div
-              className={`inline-block max-w-[85%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
+              className={`inline-block rounded-lg px-3 py-2 text-sm ${
                 m.role === "user"
-                  ? "bg-blue-600 text-white"
-                  : "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
+                  ? "max-w-[85%] whitespace-pre-wrap bg-blue-600 text-white"
+                  : "max-w-[90%] sm:max-w-[85%] bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
               }`}
             >
-              {m.content || (streaming && i === messages.length - 1 ? "…" : "")}
+              {m.role === "user" ? (
+                m.content || (streaming && i === messages.length - 1 ? "…" : "")
+              ) : m.content ? (
+                <div className="prose prose-sm dark:prose-invert max-w-none prose-pre:bg-zinc-900 prose-pre:text-zinc-100 prose-pre:rounded prose-pre:px-3 prose-pre:py-2 prose-pre:overflow-x-auto prose-code:before:content-none prose-code:after:content-none prose-code:rounded prose-code:bg-zinc-200 prose-code:px-1 prose-code:py-0.5 prose-code:text-xs dark:prose-code:bg-zinc-700">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
+                </div>
+              ) : streaming && i === messages.length - 1 ? (
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 animate-pulse"></span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 animate-pulse" style={{animationDelay: "150ms"}}></span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 animate-pulse" style={{animationDelay: "300ms"}}></span>
+                </span>
+              ) : null}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 space-y-2 sm:mt-4">
         <FileAttachButton attachments={attachments} onChange={setAttachments} />
         <div className="flex gap-2">
           <textarea
